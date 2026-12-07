@@ -1,7 +1,10 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, Button, StyleSheet, Alert } from 'react-native';
+import { View, Text, TextInput, Button, StyleSheet, Alert, TouchableOpacity } from 'react-native';
 
 export default function App() {
+  const [screen, setScreen] = useState('Main');
+  const [menu, setMenu] = useState(false);
+
   const [hours, setHours] = useState('');
   const [rate, setRate] = useState('');
   const [tax, setTax] = useState('');
@@ -47,40 +50,83 @@ export default function App() {
     setTaxAmount(regularPay * t / 100);
   }
 
+  function openScreen(name) {
+    setScreen(name);
+    setMenu(false);
+  }
+
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Pay Calculator</Text>
 
-      <Text>Hours Worked</Text>
-      <TextInput
-        style={styles.input}
-        value={hours}
-        onChangeText={setHours}
-        keyboardType="numeric"
-      />
+      <TouchableOpacity onPress={() => setMenu(!menu)}>
+        <Text style={styles.menuButton}>☰</Text>
+      </TouchableOpacity>
 
-      <Text>Hourly Rate</Text>
-      <TextInput
-        style={styles.input}
-        value={rate}
-        onChangeText={setRate}
-        keyboardType="numeric"
-      />
+      {screen === 'Main' ? (
+        <View>
+          <Text style={styles.title}>Pay Calculator</Text>
 
-      <Text>Tax Rate (%)</Text>
-      <TextInput
-        style={styles.input}
-        value={tax}
-        onChangeText={setTax}
-        keyboardType="numeric"
-      />
+          <Text>Hours Worked</Text>
+          <TextInput
+            style={styles.input}
+            value={hours}
+            onChangeText={setHours}
+            keyboardType="numeric"
+          />
 
-      <Button title="Calculate" onPress={calculate} />
+          <Text>Hourly Rate</Text>
+          <TextInput
+            style={styles.input}
+            value={rate}
+            onChangeText={setRate}
+            keyboardType="numeric"
+          />
 
-      <Text style={styles.result}>Pay: ${pay.toFixed(2)}</Text>
-      <Text style={styles.result}>Overtime Pay: ${overtime.toFixed(2)}</Text>
-      <Text style={styles.result}>Total Pay: ${total.toFixed(2)}</Text>
-      <Text style={styles.result}>Tax: ${taxAmount.toFixed(2)}</Text>
+          <Text>Tax Rate (%)</Text>
+          <TextInput
+            style={styles.input}
+            value={tax}
+            onChangeText={setTax}
+            keyboardType="numeric"
+          />
+
+          <Button title="Calculate" onPress={calculate} />
+
+          <Text style={styles.result}>Pay: ${pay.toFixed(2)}</Text>
+          <Text style={styles.result}>Overtime Pay: ${overtime.toFixed(2)}</Text>
+          <Text style={styles.result}>Total Pay: ${total.toFixed(2)}</Text>
+          <Text style={styles.result}>Tax: ${taxAmount.toFixed(2)}</Text>
+        </View>
+      ) : (
+        <View>
+          <Text style={styles.title}>About</Text>
+          <Text style={styles.result}>Name: Judene Brown</Text>
+          <Text style={styles.result}>Student ID: 101503637</Text>
+          <Text style={styles.result}>COMP3074</Text>
+
+          <Button
+            title="Back to Main"
+            onPress={() => openScreen('Main')}
+          />
+        </View>
+      )}
+
+      {menu && (
+        <View style={styles.drawer}>
+          <Text style={styles.title}>Menu</Text>
+
+          <TouchableOpacity onPress={() => openScreen('Main')}>
+            <Text style={styles.menuItem}>Main</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity onPress={() => openScreen('About')}>
+            <Text style={styles.menuItem}>About</Text>
+          </TouchableOpacity>
+
+          <Button title="Close" onPress={() => setMenu(false)} />
+        </View>
+      )}
+
     </View>
   );
 }
@@ -90,6 +136,7 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 20,
     paddingTop: 60,
+    backgroundColor: 'white',
   },
   title: {
     fontSize: 25,
@@ -104,5 +151,25 @@ const styles = StyleSheet.create({
   result: {
     fontSize: 18,
     marginTop: 10,
+    marginBottom: 5,
+  },
+  menuButton: {
+    fontSize: 30,
+    marginBottom: 15,
+  },
+  drawer: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    width: 220,
+    backgroundColor: '#eeeeee',
+    padding: 20,
+    paddingTop: 60,
+    elevation: 5,
+  },
+  menuItem: {
+    fontSize: 20,
+    marginBottom: 25,
   },
 });
