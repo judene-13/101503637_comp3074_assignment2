@@ -6,6 +6,32 @@ export default function App() {
   const [rate, setRate] = useState('');
   const [tax, setTax] = useState('');
 
+  const [pay, setPay] = useState(0);
+  const [overtime, setOvertime] = useState(0);
+  const [total, setTotal] = useState(0);
+  const [taxAmount, setTaxAmount] = useState(0);
+
+  function calculate() {
+    let h = Number(hours);
+    let r = Number(rate);
+    let t = Number(tax);
+
+    let regularPay = 0;
+    let overtimePay = 0;
+
+    if (h <= 40) {
+      regularPay = h * r;
+    } else {
+      regularPay = 40 * r;
+      overtimePay = (h - 40) * r * 1.5;
+    }
+
+    setPay(regularPay);
+    setOvertime(overtimePay);
+    setTotal(regularPay + overtimePay);
+    setTaxAmount(regularPay * t / 100);
+  }
+
   return (
     <View style={styles.container}>
       <Text style={styles.title}>Pay Calculator</Text>
@@ -34,7 +60,12 @@ export default function App() {
         keyboardType="numeric"
       />
 
-      <Button title="Calculate" onPress={() => {}} />
+      <Button title="Calculate" onPress={calculate} />
+
+      <Text style={styles.result}>Pay: ${pay.toFixed(2)}</Text>
+      <Text style={styles.result}>Overtime Pay: ${overtime.toFixed(2)}</Text>
+      <Text style={styles.result}>Total Pay: ${total.toFixed(2)}</Text>
+      <Text style={styles.result}>Tax: ${taxAmount.toFixed(2)}</Text>
     </View>
   );
 }
@@ -54,5 +85,9 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 10,
     marginBottom: 15,
+  },
+  result: {
+    fontSize: 18,
+    marginTop: 10,
   },
 });
