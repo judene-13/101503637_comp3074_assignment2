@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, Button, StyleSheet } from 'react-native';
+import { View, Text, TextInput, Button, StyleSheet, Alert } from 'react-native';
 
 export default function App() {
   const [hours, setHours] = useState('');
@@ -15,6 +15,21 @@ export default function App() {
     let h = Number(hours);
     let r = Number(rate);
     let t = Number(tax);
+
+    if (hours.trim() === '' || rate.trim() === '' || tax.trim() === '') {
+      Alert.alert('Error', 'Please fill in all fields');
+      return;
+    }
+
+    if (!Number.isFinite(h) || !Number.isFinite(r) || !Number.isFinite(t)) {
+      Alert.alert('Error', 'Please enter valid numbers');
+      return;
+    }
+
+    if (h < 0 || r < 0 || t < 0 || t > 100) {
+      Alert.alert('Error', 'Please enter valid values');
+      return;
+    }
 
     let regularPay = 0;
     let overtimePay = 0;
